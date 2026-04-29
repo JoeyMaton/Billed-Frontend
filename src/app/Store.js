@@ -12,22 +12,31 @@ class Api {
     return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers, method: 'GET'}))
   }
   async post({url, data, headers}) {
-    return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers, method: 'POST', body: JSON.stringify(data)}))
+    console.log("DATA SENT:", data);
+    console.log("STRINGIFIED:", JSON.stringify(data));
+    return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers: getHeaders(headers), method: 'POST', body: JSON.stringify(data)}))
   }
   async delete({url, headers}) {
     return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers, method: 'DELETE'}))
   }
   async patch({url, data, headers}) {
-    return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers, method: 'PATCH', body: data}))
+    return jsonOrThrowIfError(await fetch(`${this.baseUrl}${url}`, {headers: getHeaders(headers), method: 'PATCH', body: JSON.stringify(data)}))
   }
 }
 
-const getHeaders = (headers) => {
-  const h = { }
-  if (!headers.noContentType) h['Content-Type'] = 'application/json'
+const getHeaders = (headers = {}) => {
+  const h = {}
+
+  if (!headers.noContentType) {
+    h['Content-Type'] = 'application/json'
+  }
+
   const jwt = localStorage.getItem('jwt')
-  if (jwt && !headers.noAuthorization) h['Authorization'] = `Bearer ${jwt}`
-  return {...h, ...headers}
+  if (jwt && !headers.noAuthorization) {
+    h['Authorization'] = `Bearer ${jwt}`
+  }
+
+  return { ...h, ...headers }
 }
 
 class ApiEntity {
@@ -56,7 +65,7 @@ class ApiEntity {
 
 class Store {
   constructor() {
-    this.api = new Api({baseUrl: 'http://localhost:3000'})
+    this.api = new Api({baseUrl: 'https://api-billed.joey-maton.dev'})
   }
 
   user = uid => (new ApiEntity({key: 'users', api: this.api})).select({selector: uid})

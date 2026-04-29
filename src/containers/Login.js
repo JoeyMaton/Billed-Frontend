@@ -62,10 +62,10 @@ export default class Login {
   login = (user) => {
     if (this.store) {
       return this.store
-      .login(JSON.stringify({
+      .login({
         email: user.email,
         password: user.password,
-      })).then(({jwt}) => {
+      }).then(({jwt}) => {
         localStorage.setItem('jwt', jwt)
       })
     } else {
@@ -78,12 +78,12 @@ export default class Login {
     if (this.store) {
       return this.store
       .users()
-      .create({data:JSON.stringify({
+      create({data:{
         type: user.type,
         name: user.email.split('@')[0],
         email: user.email,
         password: user.password,
-      })})
+      }})
       .then(() => {
         console.log(`User with ${user.email} is created`)
         return this.login(user)
